@@ -108,9 +108,11 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     <div id="siteForm" hidden>
       <label>제목</label>
       <input type="text" id="sTitle">
+      <label>소개 글 (제목 아래 문구)</label>
+      <textarea id="sIntro" style="min-height:160px"></textarea>
     </div>
     <div id="menuForm" hidden>
-      <button class="btn menuitem" data-go="admin-title">제목 수정</button>
+      <button class="btn menuitem" data-go="admin-title">제목 · 소개 글 수정</button>
       <button class="btn menuitem" data-go="admin-order">목록 순서 수정</button>
       <button class="btn menuitem" data-go="write">새 글 넣기</button>
       <button class="btn menuitem" id="mExport">⬇ 내보내기 (posts.json 받기)</button>
@@ -245,8 +247,8 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   }
   function openMenu(){editing=null;setMode('menu','관리');openSheet()}
   function openSite(){
-    editing=null;setMode('site','제목 수정');
-    $('sTitle').value=meta.title;openSheet();
+    editing=null;setMode('site','제목 · 소개 글 수정');
+    $('sTitle').value=meta.title;$('sIntro').value=meta.intro||'';openSheet();
   }
   let draft=[];
   function renderOrder(){
@@ -275,7 +277,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     try{
       if(mode==='site'){
         msg.textContent='저장 중…';
-        await db.doc('meta/site').set({title:$('sTitle').value.trim()||'루비디 패션 아카이브'});
+        await db.doc('meta/site').set({title:$('sTitle').value.trim()||'루비디 패션 아카이브',intro:$('sIntro').value});
         closeSheet('admin');return;
       }
       if(mode==='order'){
@@ -311,8 +313,8 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   async function askPw(target){
     pending=target;
     $('pwMsg').textContent='';$('pw1').value='';$('pw2').value='';
-    try{const s=await db.doc('meta/auth').get();auth=s.exists?s.data():null}catch(e){auth=null}
-    const first=!auth;
+    auth={salt:'rubidi-fa-1',hash:'5fc85de203c64a8d1847ca52c5c6aaca753f5b992d1910b0034ecd41ce41c65b'};
+    const first=false;
     $('pwTitle').textContent=first?'비밀번호 만들기':'비밀번호 입력';
     $('pwHint').textContent=first?'처음 한 번만 정해두면, 이후 글을 쓸 때마다 물어봐요.':'글을 쓰려면 비밀번호가 필요해요.';
     $('pw2').hidden=!first;$('pw').hidden=false;setTimeout(()=>$('pw1').focus(),50);
@@ -321,15 +323,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   $('pwForm').onsubmit=async e=>{
     e.preventDefault();const m=$('pwMsg'),v=$('pw1').value;
     try{
-      if(auth){
-        if(await sha(auth.salt,v)!==auth.hash){m.textContent='비밀번호가 맞지 않아요';return}
-      }else{
-        if(v.length<4){m.textContent='4자 이상으로 정해주세요';return}
-        if(v!==$('pw2').value){m.textContent='두 번 입력한 비밀번호가 달라요';return}
-        const salt=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
-        const rec={salt,hash:await sha(salt,v)};
-        await db.doc('meta/auth').set(rec);auth=rec;
-      }
+      if(await sha(auth.salt,v)!==auth.hash){m.textContent='비밀번호가 맞지 않아요';return}
       unlocked=true;$('pw').hidden=true;const t=pending;pending=null;if(t)location.hash=t;
     }catch(err){m.textContent=(err&&err.message)||'확인하지 못했어요'}
   };
@@ -383,7 +377,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     if(base.intro)meta.intro=base.intro;
     try{state=JSON.parse(lsGet(LS)||'null')}catch(e){state=null}
     if(!state||!state.posts){
-      state={posts:{},site:{title:base.title||meta.title}};
+      state={posts:{},site:{title:base.title||meta.title,intro:base.intro||meta.intro}};
       (base.posts||[]).forEach(p=>{state.posts[p.id]=p});
     }
     db=shim;
