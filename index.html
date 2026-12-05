@@ -377,7 +377,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   renderHome();
   (async()=>{
     if(location.hash==='#me'){lsSet('fa_owner','1');location.hash='home'}
-    canEdit=lsGet('fa_owner')==='1';
+    canEdit=true;
     let base={title:meta.title,intro:meta.intro,posts:[]};
     try{const r=await fetch('posts.json?'+Date.now());if(r.ok)base=await r.json()}catch(e){}
     if(base.intro)meta.intro=base.intro;
