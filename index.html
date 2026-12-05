@@ -117,8 +117,20 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
       <button class="btn menuitem" data-go="admin-title">제목 · 소개 글 수정</button>
       <button class="btn menuitem" data-go="admin-order">목록 순서 수정</button>
       <button class="btn menuitem" data-go="write">새 글 넣기</button>
+      <button class="btn menuitem" data-go="admin-github">GitHub 저장 연결 <span class="tiny" id="ghState"></span></button>
       <button class="btn menuitem danger" id="mReset">이 브라우저의 수정 내용 지우기</button>
       <p class="note">수정한 내용은 이 브라우저에만 저장돼요.</p>
+    </div>
+    <div id="tokenForm" hidden>
+      <p class="note" style="line-height:1.7">글을 저장하면 GitHub의 posts.json에 바로 올라가서 다른 폰에서도 보여요. (반영까지 1~2분)<br><br>
+      <b>토큰 만드는 법</b><br>
+      1. GitHub → 프로필 → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token<br>
+      2. Repository access: Only select repositories → Rubidirector<br>
+      3. Permissions → Repository permissions → Contents: Read and write<br>
+      4. 만든 토큰(github_pat_… )을 아래에 붙여넣기<br><br>
+      토큰은 이 기기의 브라우저에만 저장돼요. 비우고 저장하면 연결이 해제돼요.</p>
+      <label>GitHub 토큰</label>
+      <input type="password" id="gToken" autocomplete="off" placeholder="github_pat_…" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--tx);font:inherit">
     </div>
     <div id="orderForm" hidden>
       <p class="note">▲ ▼ 로 순서를 바꾸고 저장을 누르세요. 맨 위가 목록의 첫 번째예요.</p>
@@ -140,6 +152,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
 .pwbox h3{margin:0 0 6px}
 .pwbox input{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--tx);font:inherit}
 </style>
+<div id="toast" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-size:14px;z-index:80;max-width:90vw"></div>
 <div class="pwov" id="pw" hidden>
   <form class="pwbox" id="pwForm">
     <h3 id="pwTitle">비밀번호 입력</h3>
@@ -212,9 +225,9 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   }
   function route0(h){
     let m;
-    const gm=h==='admin'?'menu':h==='admin-title'?'site':h==='admin-order'?'order':null;
+    const gm=h==='admin'?'menu':h==='admin-title'?'site':h==='admin-order'?'order':h==='admin-github'?'token':null;
     if((gm||h==='write'||/^edit-/.test(h))&&canEdit&&db&&!unlocked){askPw(h);location.hash='home';return}
-    if(gm&&canEdit&&db){if($('ov').hidden||mode!==gm)({menu:openMenu,site:openSite,order:openOrder})[gm]();return}
+    if(gm&&canEdit&&db){if($('ov').hidden||mode!==gm)({menu:openMenu,site:openSite,order:openOrder,token:openToken})[gm]();return}
     if(h==='write'&&canEdit&&db){if($('ov').hidden||editing||mode!=='post')openPost(null);return}
     if((m=h.match(/^edit-(.+)$/))&&canEdit&&db){const p=posts.find(x=>x.id===m[1]);if(p&&($('ov').hidden||!editing||editing.id!==p.id))openPost(p);return}
     $('ov').hidden=true;
@@ -235,7 +248,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
 
   function setMode(m,title){
     mode=m;$('shTitle').textContent=title;
-    $('postForm').hidden=m!=='post';$('siteForm').hidden=m!=='site';$('menuForm').hidden=m!=='menu';$('orderForm').hidden=m!=='order';
+    $('postForm').hidden=m!=='post';$('siteForm').hidden=m!=='site';$('menuForm').hidden=m!=='menu';$('orderForm').hidden=m!=='order';$('tokenForm').hidden=m!=='token';
     $('btnRow').hidden=m==='menu';$('save2').hidden=m==='menu';
     if(m!=='post')$('delRow').hidden=true;
     $('wback').textContent=m==='menu'?'← 닫기':'← 취소';
@@ -246,7 +259,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     $('fTitle').value=p?p.title:'';$('fBody').value=p?p.body:'';
     $('delRow').hidden=!p;openSheet();
   }
-  function openMenu(){editing=null;setMode('menu','관리');openSheet()}
+  function openMenu(){editing=null;setMode('menu','관리');$('ghState').textContent=ghToken?'(연결됨)':'(연결 안 됨)';openSheet()}
   function openSite(){
     editing=null;setMode('site','제목 · 소개 글 수정');
     $('sTitle').value=meta.title;$('sIntro').value=meta.intro||'';openSheet();
@@ -263,6 +276,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     });
     if(!draft.length){const e=document.createElement('p');e.className='note';e.textContent='글이 아직 없어요';box.appendChild(e)}
   }
+  function openToken(){editing=null;setMode('token','GitHub 저장 연결');$('gToken').value='';openSheet()}
   function openOrder(){editing=null;setMode('order','목록 순서 수정');draft=posts.slice();renderOrder();openSheet()}
   document.querySelectorAll('.menuitem').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
   $('siteTitle').onclick=()=>{if(canEdit&&db)location.hash='admin'};
@@ -280,6 +294,15 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
         msg.textContent='저장 중…';
         await db.doc('meta/site').set({title:$('sTitle').value.trim()||'루비디 패션 아카이브',intro:$('sIntro').value});
         closeSheet('admin');return;
+      }
+      if(mode==='token'){
+        const t=$('gToken').value.trim();
+        if(!t){ghToken='';try{localStorage.removeItem('fa_gh_token')}catch(e){}closeSheet('admin');return}
+        msg.textContent='확인 중…';
+        const r=await fetch(GH.api,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+        if(!r.ok){msg.textContent=r.status===404?'저장소를 찾을 수 없어요. 토큰의 저장소 권한을 확인해 주세요':'토큰이 맞지 않아요 ('+r.status+')';return}
+        ghToken=t;lsSet('fa_gh_token',t);ghSha=(await r.json()).sha;
+        toast('GitHub 연결됐어요',2500);closeSheet('admin');return;
       }
       if(mode==='order'){
         msg.textContent='저장 중…';
@@ -332,10 +355,40 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   // ---------- data ----------
   // ---------- 저장소 (GitHub Pages용: posts.json + 이 브라우저의 임시 저장) ----------
   const LS='fa_state_v1';
+  const GH={api:'https://api.github.com/repos/rubidirector/Rubidirector/contents/posts.json'};
+  let ghToken=(()=>{try{return localStorage.getItem('fa_gh_token')||''}catch(e){return ''}})(), ghSha='', ghBusy=false, ghDirty=false, ghTimer=null, tTimer=null;
+  function toast(m,ms){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tTimer);if(ms)tTimer=setTimeout(()=>{e.hidden=true},ms)}
+  const ghH=()=>({Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json'});
+  const b64enc=t=>btoa(unescape(encodeURIComponent(t)));
+  const b64dec=t=>decodeURIComponent(escape(atob(t.replace(/\n/g,''))));
+  const cmp=(a,b)=>{const x=a.order,y=b.order;if(x!=null&&y!=null)return x-y;if(x!=null)return 1;if(y!=null)return -1;return (b.createdAt||0)-(a.createdAt||0)};
+  async function ghGet(){
+    const r=await fetch(GH.api+'?t='+Date.now(),{headers:ghH(),cache:'no-store'});
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    const j=await r.json();ghSha=j.sha;return JSON.parse(b64dec(j.content));
+  }
+  function ghBody(){
+    const list=Object.entries(state.posts).map(([id,d])=>Object.assign({id},d)).sort(cmp);
+    return JSON.stringify({title:(state.site&&state.site.title)||'루비디 패션 아카이브',intro:(state.site&&state.site.intro)||'',posts:list.map((p,i)=>({id:p.id,title:p.title,body:p.body,createdAt:p.createdAt,order:i}))},null,2);
+  }
+  async function ghPut(retry){
+    const r=await fetch(GH.api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghH()),body:JSON.stringify({message:'update posts.json',content:b64enc(ghBody()),sha:ghSha||undefined})});
+    if((r.status===409||r.status===422)&&!retry){const g=await fetch(GH.api+'?t='+Date.now(),{headers:ghH(),cache:'no-store'});if(g.ok){ghSha=(await g.json()).sha;return ghPut(true)}}
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    ghSha=(await r.json()).content.sha;
+  }
+  async function runSync(){
+    if(ghBusy){ghDirty=true;return}
+    ghBusy=true;toast('GitHub에 저장 중…');
+    try{await ghPut();toast('저장됐어요 (다른 폰에는 1~2분 뒤 보여요)',4000)}
+    catch(e){toast('GitHub 저장 실패: '+(e&&e.message||e),6000)}
+    ghBusy=false;if(ghDirty){ghDirty=false;runSync()}
+  }
+  function scheduleSync(){if(!ghToken)return;clearTimeout(ghTimer);ghTimer=setTimeout(runSync,700)}
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   let state=null;const subs=new Set();
-  const persist=()=>lsSet(LS,JSON.stringify(state));
+  const persist=()=>{lsSet(LS,JSON.stringify(state));scheduleSync()};
   const emit=()=>subs.forEach(f=>f());
   function mkDoc(path){
     const [c,id]=path.split('/');
@@ -370,7 +423,9 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     let base={title:meta.title,intro:meta.intro,posts:[]};
     try{const r=await fetch('posts.json?'+Date.now());if(r.ok)base=await r.json()}catch(e){}
     if(base.intro)meta.intro=base.intro;
-    try{state=JSON.parse(lsGet(LS)||'null')}catch(e){state=null}
+    let usedGh=false;
+    if(ghToken){try{base=await ghGet();usedGh=true;if(base.intro)meta.intro=base.intro}catch(e){toast('GitHub에서 불러오지 못했어요: '+(e&&e.message||e),5000)}}
+    if(!usedGh){try{state=JSON.parse(lsGet(LS)||'null')}catch(e){state=null}}else state=null;
     if(!state||!state.posts){
       state={posts:{},site:{title:base.title||meta.title,intro:base.intro||meta.intro}};
       (base.posts||[]).forEach(p=>{state.posts[p.id]=p});
