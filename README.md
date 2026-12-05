@@ -1,16 +1,17 @@
-## Hi there 👋
+# 루비디 패션 아카이브
 
-<!--
-**rubidirector/Rubidirector** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+GitHub Pages로 올리는 정적 사이트예요.
 
-Here are some ideas to get you started:
+## 올리기
+1. 이 폴더의 `index.html`, `posts.json`을 GitHub 저장소에 올려요.
+2. 저장소 Settings → Pages → Branch를 `main` / `(root)`로 정하고 저장해요.
+3. 잠시 뒤 `https://<내아이디>.github.io/<저장소이름>/` 주소로 열려요.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 글 쓰기 (나만)
+1. 내 폰/컴퓨터 브라우저에서 사이트 주소 뒤에 `#me`를 붙여 한 번 열어요. (예: `.../#me`)
+2. 맨 위 제목을 누르면 비밀번호 → 관리 메뉴가 열려요.
+3. 글을 쓰거나 순서를 바꾼 뒤, 메뉴의 "내보내기"로 `posts.json`을 받아요.
+4. 받은 `posts.json`을 GitHub에 덮어써서 올리면 모두에게 보여요.
+5. 올린 뒤에는 메뉴의 "이 브라우저의 수정 내용 지우기"를 한 번 눌러 주세요.
+
+수정 내용은 올리기 전까지 그 브라우저에만 저장돼요.

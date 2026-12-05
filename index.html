@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>루비디 패션 아카이브</title>
+<style>
+:root{--bg:#191919;--card:#252525;--line:#373737;--tx:#ebebea;--mut:#8f8f8c;--ac:#f4b6cc;--r:14px}
+@media(prefers-color-scheme:light){:root{--bg:#fff;--card:#f6f5f4;--line:#e5e3e0;--tx:#2b2b2a;--mut:#8a8886;--ac:#d6407a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--ac);word-break:break-all}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
+.intro{white-space:pre-wrap;color:var(--tx);margin:0 0 6px}
+.bar{display:flex;gap:8px;margin:22px 0 12px}
+.bar input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--tx);font:inherit}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.btn.pri{background:var(--ac);color:#1a1a1a;border-color:var(--ac);font-weight:600}
+.btn.sm{padding:5px 10px;font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mut)}
+.chip.on{background:var(--ac);color:#1a1a1a;border-color:var(--ac)}
+.grid{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;display:block;text-align:left;padding:0;width:100%}
+.card .im{aspect-ratio:4/5;background:#333 center/cover no-repeat}
+.card .t{padding:15px 16px;font-weight:500;display:flex;gap:8px;align-items:center}
+.card .t{justify-content:space-between}
+.card .ed{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.empty{color:var(--mut);text-align:center;padding:50px 10px;grid-column:1/-1}
+.note{color:var(--mut);font-size:13px}
+.tiny{color:var(--mut);font-size:12px}
+</style>
+<main class="wrap" id="home">
+  <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+    <h1 id="siteTitle" style="cursor:default">루비디 패션 아카이브</h1>
+  </div>
+  <p class="intro" id="siteIntro"></p>
+  <div class="bar">
+    <input id="q" type="search" placeholder="검색">
+  </div>
+  <div class="grid" id="grid"><div class="empty">불러오는 중…</div></div>
+  <p class="note" id="status"></p>
+</main>
+
+<style>
+.detail{max-width:720px;margin:0 auto;padding:0 0 80px}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;z-index:5}
+.cover{width:100%;max-height:70vh;object-fit:cover;display:block;background:#333}
+.dbody{padding:20px}
+.dbody h2{font-size:30px;margin:0 0 14px}
+.meta{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;color:var(--mut);font-size:14px;margin-bottom:22px}
+.meta b{font-weight:500}
+.meta .v{color:var(--tx)}
+.line{min-height:1.6em;white-space:pre-wrap;word-break:break-word;margin:2px 0}
+.line.look{margin-top:22px;font-weight:600}
+.lk{display:inline-block;margin:2px 0}
+</style>
+<section class="detail" id="detail" hidden>
+  <div class="top">
+    <button class="btn sm" id="back">← 목록</button>
+    <div style="display:flex;gap:6px" id="adminBtns" hidden>
+      <button class="btn sm" id="editPost">수정</button>
+    </div>
+  </div>
+  <div class="dbody">
+    <h2 id="dTitle"></h2>
+    <div class="meta">
+      <b>생성일</b><span class="v" id="dDate"></span>
+    </div>
+    <div id="dBody"></div>
+  </div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto}
+.sheet{width:100%;max-width:720px;margin:0 auto;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
+.wtop{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 0;margin:0 0 14px;z-index:5}
+.wtop h3{margin:0;font-size:16px}
+.sheet label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.sheet input[type=text],.sheet textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--tx);font:inherit}
+.sheet textarea{min-height:320px;resize:vertical;line-height:1.5}
+.pick{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:var(--card) center/cover no-repeat;border:1px dashed var(--line);border-radius:12px;color:var(--mut);cursor:pointer}
+.row{display:flex;gap:8px;margin-top:16px}
+.row .btn{flex:1}
+.danger{color:#ff7b7b}
+.menuitem{display:block;width:100%;text-align:left;padding:16px;margin-top:10px;font-size:16px}
+.orow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.orow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="sheet">
+    <div class="wtop"><button class="btn sm" id="wback" type="button">← 취소</button><h3 id="shTitle">새 글</h3><button class="btn sm pri" id="save2" type="button">저장</button></div>
+    <div id="postForm">
+      <label>제목</label>
+      <input type="text" id="fTitle" placeholder="예: 75">
+      <label>글 · 링크 (줄마다 https:// 링크는 자동으로 눌리게 돼요)</label>
+      <textarea id="fBody" placeholder="Look 1&#10;아우터: https://…&#10;이너: https://…"></textarea>
+      <div style="margin-top:8px"><button class="btn sm" id="addLook" type="button">＋ 룩 블록 추가</button></div>
+    </div>
+    <div id="siteForm" hidden>
+      <label>제목</label>
+      <input type="text" id="sTitle">
+    </div>
+    <div id="menuForm" hidden>
+      <button class="btn menuitem" data-go="admin-title">제목 수정</button>
+      <button class="btn menuitem" data-go="admin-order">목록 순서 수정</button>
+      <button class="btn menuitem" data-go="write">새 글 넣기</button>
+      <button class="btn menuitem" id="mExport">⬇ 내보내기 (posts.json 받기)</button>
+      <button class="btn menuitem danger" id="mReset">이 브라우저의 수정 내용 지우기</button>
+      <p class="note">수정한 내용은 이 브라우저에만 저장돼요. 모두에게 보이게 하려면 내보내기로 받은 posts.json을 GitHub에 덮어써서 올리세요.</p>
+    </div>
+    <div id="orderForm" hidden>
+      <p class="note">▲ ▼ 로 순서를 바꾸고 저장을 누르세요. 맨 위가 목록의 첫 번째예요.</p>
+      <div id="orderList"></div>
+    </div>
+    <p class="note" id="shMsg"></p>
+    <div class="row" id="btnRow">
+      <button class="btn" id="cancel">취소</button>
+      <button class="btn pri" id="save">저장</button>
+    </div>
+    <div class="row" id="delRow" hidden><button class="btn danger" id="del">이 글 삭제</button></div>
+  </div>
+</div>
+
+<style>
+.pwov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+.pwov[hidden]{display:none}
+.pwbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:340px}
+.pwbox h3{margin:0 0 6px}
+.pwbox input{width:100%;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--tx);font:inherit}
+</style>
+<div class="pwov" id="pw" hidden>
+  <form class="pwbox" id="pwForm">
+    <h3 id="pwTitle">비밀번호 입력</h3>
+    <div class="note" id="pwHint">글을 쓰려면 비밀번호가 필요해요.</div>
+    <input type="password" id="pw1" placeholder="비밀번호" autocomplete="off">
+    <input type="password" id="pw2" placeholder="비밀번호 한 번 더" autocomplete="off" hidden>
+    <p class="note" id="pwMsg" style="min-height:1.4em;margin:8px 0 0"></p>
+    <div class="row"><button class="btn" type="button" id="pwCancel">취소</button><button class="btn pri" type="submit">확인</button></div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let db=null, assets=null, canEdit=false;
+  let posts=[], meta={title:'루비디 패션 아카이브',intro:'안녕하세요!\n영상 속 코디 정보들을 모아둔 공간입니다 ✩'};
+  let unlocked=false, pending=null, auth=null, tagFilter='', editing=null, pickedFile=null, mode='post';
+
+  const fmtDate=ms=>{if(!ms)return'';const d=new Date(ms);const h=d.getHours();return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+(h<12?'오전 ':'오후 ')+((h%12)||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+  const homeHash=()=>'home';
+  const imgUrl=p=>p.img?('/_blob/'+p.img):'';
+
+  // text -> DOM with https links
+  function linkify(line,box){
+    const re=/https:\/\/[^\s]+/g;let last=0,m;
+    while((m=re.exec(line))){
+      if(m.index>last)box.appendChild(document.createTextNode(line.slice(last,m.index)));
+      const a=document.createElement('a');a.href=m[0];a.textContent=m[0];a.target='_blank';a.rel='noopener noreferrer';a.className='lk';box.appendChild(a);
+      last=m.index+m[0].length;
+    }
+    if(last<line.length)box.appendChild(document.createTextNode(line.slice(last)));
+  }
+  function renderText(text,target){
+    target.textContent='';
+    String(text||'').split('\n').forEach(l=>{
+      const d=document.createElement('div');d.className='line'+(/^look\s*\d+/i.test(l.trim())?' look':'');
+      linkify(l,d);target.appendChild(d);
+    });
+  }
+
+  function renderHome(){
+    $('siteTitle').textContent=meta.title;document.title=meta.title;
+    renderText(meta.intro,$('siteIntro'));
+    const q=$('q').value.trim().toLowerCase();
+    const list=posts.filter(p=>(!q||(p.title+' '+p.body).toLowerCase().includes(q)));
+    const g=$('grid');g.textContent='';
+    if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent=posts.length?'검색 결과가 없어요':'아직 올라온 글이 없어요';g.appendChild(e);return}
+    list.forEach(p=>{
+      const c=document.createElement('button');c.className='card';
+      const t=document.createElement('div');t.className='t';t.textContent=(p.title||'제목 없음');
+      c.append(t);
+      if(canEdit&&db&&unlocked){const e=document.createElement('span');e.className='ed';e.textContent='수정';e.onclick=ev=>{ev.stopPropagation();location.hash='edit-'+p.id};t.appendChild(e)}c.onclick=()=>{location.hash='post-'+p.id};g.appendChild(c);
+    });
+  }
+
+  function renderDetail(p){
+    $('dTitle').textContent=p.title||'제목 없음';
+    $('dDate').textContent=fmtDate(p.createdAt);
+    renderText(p.body,$('dBody'));
+    $('adminBtns').hidden=!(canEdit&&db&&unlocked);
+  }
+
+  function route(){
+    route0(location.hash.slice(1));applyMode();
+  }
+  function applyMode(){
+    const on=canEdit&&!!db;
+    $('adminBtns').hidden=!(on&&unlocked);
+    if(!$('detail').hidden||!$('home').hidden)renderHome();
+  }
+  function route0(h){
+    let m;
+    const gm=h==='admin'?'menu':h==='admin-title'?'site':h==='admin-order'?'order':null;
+    if((gm||h==='write'||/^edit-/.test(h))&&canEdit&&db&&!unlocked){askPw(h);location.hash='home';return}
+    if(gm&&canEdit&&db){if($('ov').hidden||mode!==gm)({menu:openMenu,site:openSite,order:openOrder})[gm]();return}
+    if(h==='write'&&canEdit&&db){if($('ov').hidden||editing||mode!=='post')openPost(null);return}
+    if((m=h.match(/^edit-(.+)$/))&&canEdit&&db){const p=posts.find(x=>x.id===m[1]);if(p&&($('ov').hidden||!editing||editing.id!==p.id))openPost(p);return}
+    $('ov').hidden=true;
+    m=h.match(/^post-(.+)$/);
+    const p=m&&posts.find(x=>x.id===m[1]);
+    if(p){$('home').hidden=true;$('detail').hidden=false;renderDetail(p);window.scrollTo(0,0)}
+    else{$('detail').hidden=true;$('home').hidden=false}
+  }
+  window.addEventListener('hashchange',route);
+  $('back').onclick=()=>{location.hash=homeHash()};
+  $('q').oninput=renderHome;
+
+  // ---------- editor ----------
+  function openSheet(){ $('ov').hidden=false; $('home').hidden=true; $('detail').hidden=true; $('shMsg').textContent=''; window.scrollTo(0,0); $('ov').scrollTop=0 }
+  function closeSheet(to){ pickedFile=null; location.hash=to||homeHash() }
+  const cancelEdit=()=>closeSheet(mode==='menu'?'home':(editing&&mode==='post')?'post-'+editing.id:(mode==='post'?'home':'admin'));
+  $('cancel').onclick=cancelEdit;$('wback').onclick=cancelEdit;
+
+  function setMode(m,title){
+    mode=m;$('shTitle').textContent=title;
+    $('postForm').hidden=m!=='post';$('siteForm').hidden=m!=='site';$('menuForm').hidden=m!=='menu';$('orderForm').hidden=m!=='order';
+    $('btnRow').hidden=m==='menu';$('save2').hidden=m==='menu';
+    if(m!=='post')$('delRow').hidden=true;
+    $('wback').textContent=m==='menu'?'← 닫기':'← 취소';
+  }
+  function openPost(p){
+    editing=p||null;pickedFile=null;
+    setMode('post',p?'글 수정':'새 글 넣기');
+    $('fTitle').value=p?p.title:'';$('fBody').value=p?p.body:'';
+    $('delRow').hidden=!p;openSheet();
+  }
+  function openMenu(){editing=null;setMode('menu','관리');openSheet()}
+  function openSite(){
+    editing=null;setMode('site','제목 수정');
+    $('sTitle').value=meta.title;openSheet();
+  }
+  let draft=[];
+  function renderOrder(){
+    const box=$('orderList');box.textContent='';
+    draft.forEach((p,i)=>{
+      const r=document.createElement('div');r.className='orow';
+      const t=document.createElement('span');t.textContent=p.title||'제목 없음';
+      const up=document.createElement('button');up.className='btn sm';up.textContent='▲';up.disabled=i===0;up.onclick=()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];renderOrder()};
+      const dn=document.createElement('button');dn.className='btn sm';dn.textContent='▼';dn.disabled=i===draft.length-1;dn.onclick=()=>{[draft[i+1],draft[i]]=[draft[i],draft[i+1]];renderOrder()};
+      r.append(t,up,dn);box.appendChild(r);
+    });
+    if(!draft.length){const e=document.createElement('p');e.className='note';e.textContent='글이 아직 없어요';box.appendChild(e)}
+  }
+  function openOrder(){editing=null;setMode('order','목록 순서 수정');draft=posts.slice();renderOrder();openSheet()}
+  document.querySelectorAll('.menuitem').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+  $('siteTitle').onclick=()=>{if(canEdit&&db)location.hash='admin'};
+  $('editPost').onclick=()=>{const m=location.hash.match(/^#post-(.+)$/);if(m)location.hash='edit-'+m[1]};
+  $('addLook').onclick=()=>{
+    const t=$('fBody');const n=(t.value.match(/^look\s*\d+/gim)||[]).length+1;
+    t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+(t.value?'\n':'')+'Look '+n+'\n아우터: \n이너: \n하의: \n신발: ';t.focus();
+  };
+
+  let saving=false;
+  const doSave=async()=>{
+    if(saving||!db)return;saving=true;$('save').disabled=true;$('save2').disabled=true;const msg=$('shMsg');
+    try{
+      if(mode==='site'){
+        msg.textContent='저장 중…';
+        await db.doc('meta/site').set({title:$('sTitle').value.trim()||'루비디 패션 아카이브'});
+        closeSheet('admin');return;
+      }
+      if(mode==='order'){
+        msg.textContent='저장 중…';
+        for(let i=0;i<draft.length;i++){if(draft[i].order!==i)await db.doc('posts/'+draft[i].id).update({order:i})}
+        closeSheet('admin');return;
+      }
+      const title=$('fTitle').value.trim();
+      if(!title){msg.textContent='제목을 넣어주세요';return}
+      msg.textContent='저장 중…';
+      const data={title,body:$('fBody').value,createdAt:editing?editing.createdAt:Date.now()};
+      if(editing&&editing.order!=null)data.order=editing.order;
+      let back=homeHash();
+      if(editing){await db.doc('posts/'+editing.id).set(data);back='post-'+editing.id}else await db.collection('posts').add(data);
+      closeSheet(back);
+    }catch(e){msg.textContent='저장 실패: '+(e&&e.message||e)}
+    finally{saving=false;$('save').disabled=false;$('save2').disabled=false}
+  };
+  $('save').onclick=doSave;$('save2').onclick=doSave;
+  $('del').onclick=async()=>{
+    if(!editing||!db)return;
+    if($('del').dataset.sure!=='1'){$('del').dataset.sure='1';$('del').textContent='한 번 더 누르면 삭제돼요';return}
+    $('del').dataset.sure='';$('del').textContent='이 글 삭제';
+    try{await db.doc('posts/'+editing.id).delete();closeSheet(homeHash())}catch(e){$('shMsg').textContent='삭제 실패'}
+  };
+
+  // ---------- password ----------
+  async function sha(salt,pw){
+    if(!(window.crypto&&crypto.subtle))throw new Error('이 브라우저에서는 비밀번호를 쓸 수 없어요');
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  async function askPw(target){
+    pending=target;
+    $('pwMsg').textContent='';$('pw1').value='';$('pw2').value='';
+    try{const s=await db.doc('meta/auth').get();auth=s.exists?s.data():null}catch(e){auth=null}
+    const first=!auth;
+    $('pwTitle').textContent=first?'비밀번호 만들기':'비밀번호 입력';
+    $('pwHint').textContent=first?'처음 한 번만 정해두면, 이후 글을 쓸 때마다 물어봐요.':'글을 쓰려면 비밀번호가 필요해요.';
+    $('pw2').hidden=!first;$('pw').hidden=false;setTimeout(()=>$('pw1').focus(),50);
+  }
+  $('pwCancel').onclick=()=>{$('pw').hidden=true;pending=null};
+  $('pwForm').onsubmit=async e=>{
+    e.preventDefault();const m=$('pwMsg'),v=$('pw1').value;
+    try{
+      if(auth){
+        if(await sha(auth.salt,v)!==auth.hash){m.textContent='비밀번호가 맞지 않아요';return}
+      }else{
+        if(v.length<4){m.textContent='4자 이상으로 정해주세요';return}
+        if(v!==$('pw2').value){m.textContent='두 번 입력한 비밀번호가 달라요';return}
+        const salt=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
+        const rec={salt,hash:await sha(salt,v)};
+        await db.doc('meta/auth').set(rec);auth=rec;
+      }
+      unlocked=true;$('pw').hidden=true;const t=pending;pending=null;if(t)location.hash=t;
+    }catch(err){m.textContent=(err&&err.message)||'확인하지 못했어요'}
+  };
+
+  // ---------- data ----------
+  // ---------- 저장소 (GitHub Pages용: posts.json + 이 브라우저의 임시 저장) ----------
+  const LS='fa_state_v1';
+  const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  let state=null;const subs=new Set();
+  const persist=()=>lsSet(LS,JSON.stringify(state));
+  const emit=()=>subs.forEach(f=>f());
+  function mkDoc(path){
+    const [c,id]=path.split('/');
+    const read=()=>c==='posts'?state.posts[id]:(id==='auth'?JSON.parse(lsGet('fa_auth')||'null'):state.site);
+    const write=d=>{if(c==='posts')state.posts[id]=d;else if(id==='auth'){lsSet('fa_auth',JSON.stringify(d));return}else state.site=d;persist();emit()};
+    const snap=()=>{const d=read();return{id,exists:!!d,data:()=>d}};
+    return{
+      get:async()=>snap(),
+      set:async d=>write(d),
+      update:async d=>write(Object.assign({},read()||{},d)),
+      delete:async()=>{if(c==='posts'){delete state.posts[id];persist();emit()}},
+      onSnapshot:next=>{const f=()=>next(snap());subs.add(f);f();return()=>subs.delete(f)}
+    };
+  }
+  const shim={
+    doc:mkDoc,
+    collection:()=>({
+      add:async d=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);state.posts[id]=d;persist();emit()},
+      onSnapshot:next=>{const f=()=>next({docs:Object.entries(state.posts).map(([id,d])=>({id,data:()=>d}))});subs.add(f);f();return()=>subs.delete(f)}
+    })
+  };
+
+  function exportJson(){
+    const out={title:meta.title,intro:meta.intro,posts:posts.map((p,i)=>({id:p.id,title:p.title,body:p.body,createdAt:p.createdAt,order:i}))};
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='posts.json';document.body.appendChild(a);a.click();a.remove();
+  }
+  $('mExport').onclick=exportJson;
+  $('mReset').onclick=()=>{
+    if($('mReset').dataset.sure!=='1'){$('mReset').dataset.sure='1';$('mReset').textContent='한 번 더 누르면 이 브라우저의 수정 내용이 지워져요';return}
+    try{localStorage.removeItem(LS)}catch(e){}location.reload();
+  };
+
+  renderHome();
+  (async()=>{
+    if(location.hash==='#me'){lsSet('fa_owner','1');location.hash='home'}
+    canEdit=lsGet('fa_owner')==='1';
+    let base={title:meta.title,intro:meta.intro,posts:[]};
+    try{const r=await fetch('posts.json?'+Date.now());if(r.ok)base=await r.json()}catch(e){}
+    if(base.intro)meta.intro=base.intro;
+    try{state=JSON.parse(lsGet(LS)||'null')}catch(e){state=null}
+    if(!state||!state.posts){
+      state={posts:{},site:{title:base.title||meta.title}};
+      (base.posts||[]).forEach(p=>{state.posts[p.id]=p});
+    }
+    db=shim;
+    route();
+    db.doc('meta/site').onSnapshot(s=>{if(s.exists)meta=Object.assign(meta,s.data());renderHome()});
+    db.collection('posts').onSnapshot(s=>{
+      posts=s.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>{const x=a.order,y=b.order;if(x!=null&&y!=null)return x-y;if(x!=null)return 1;if(y!=null)return -1;return (b.createdAt||0)-(a.createdAt||0)});
+      renderHome();route();
+    });
+  })();
+})();
+</script>
+</body>
+</html>
