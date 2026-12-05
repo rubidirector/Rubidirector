@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="ko">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>루비디 패션 아카이브</title>
 <style>
@@ -115,9 +117,8 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
       <button class="btn menuitem" data-go="admin-title">제목 · 소개 글 수정</button>
       <button class="btn menuitem" data-go="admin-order">목록 순서 수정</button>
       <button class="btn menuitem" data-go="write">새 글 넣기</button>
-      <button class="btn menuitem" id="mExport">⬇ 내보내기 (posts.json 받기)</button>
       <button class="btn menuitem danger" id="mReset">이 브라우저의 수정 내용 지우기</button>
-      <p class="note">수정한 내용은 이 브라우저에만 저장돼요. 모두에게 보이게 하려면 내보내기로 받은 posts.json을 GitHub에 덮어써서 올리세요.</p>
+      <p class="note">수정한 내용은 이 브라우저에만 저장돼요.</p>
     </div>
     <div id="orderForm" hidden>
       <p class="note">▲ ▼ 로 순서를 바꾸고 저장을 누르세요. 맨 위가 목록의 첫 번째예요.</p>
@@ -357,12 +358,6 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     })
   };
 
-  function exportJson(){
-    const out={title:meta.title,intro:meta.intro,posts:posts.map((p,i)=>({id:p.id,title:p.title,body:p.body,createdAt:p.createdAt,order:i}))};
-    const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='posts.json';document.body.appendChild(a);a.click();a.remove();
-  }
-  $('mExport').onclick=exportJson;
   $('mReset').onclick=()=>{
     if($('mReset').dataset.sure!=='1'){$('mReset').dataset.sure='1';$('mReset').textContent='한 번 더 누르면 이 브라우저의 수정 내용이 지워져요';return}
     try{localStorage.removeItem(LS)}catch(e){}location.reload();
