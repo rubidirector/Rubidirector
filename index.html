@@ -13,6 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
 a{color:var(--ac);word-break:break-all}
 button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,8 +69,11 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
 <section class="detail" id="detail" hidden>
   <div class="top">
     <button class="btn sm" id="back">← 목록</button>
-    <div style="display:flex;gap:6px" id="adminBtns" hidden>
-      <button class="btn sm" id="editPost">수정</button>
+    <div style="display:flex;gap:6px">
+      <button class="btn sm" id="shareBtn">공유</button>
+      <div style="display:flex;gap:6px" id="adminBtns" hidden>
+        <button class="btn sm" id="editPost">수정</button>
+      </div>
     </div>
   </div>
   <div class="dbody">
@@ -279,6 +283,17 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   function openToken(){editing=null;setMode('token','GitHub 저장 연결');$('gToken').value='';openSheet()}
   function openOrder(){editing=null;setMode('order','목록 순서 수정');draft=posts.slice();renderOrder();openSheet()}
   document.querySelectorAll('.menuitem').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+  $('shareBtn').onclick=async()=>{
+    const m=location.hash.match(/^#post-(.+)$/);if(!m)return;
+    const p=posts.find(x=>x.id===m[1]);
+    const url=location.origin+location.pathname+'#post-'+m[1];
+    try{if(navigator.share){await navigator.share({title:p?p.title:document.title,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    let ok=false;
+    try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+      try{const t=document.createElement('input');t.value=url;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}
+    }
+    toast(ok?'링크를 복사했어요':url,ok?2500:8000);
+  };
   $('siteTitle').onclick=()=>{if(canEdit&&db)location.hash='admin'};
   $('editPost').onclick=()=>{const m=location.hash.match(/^#post-(.+)$/);if(m)location.hash='edit-'+m[1]};
   $('addLook').onclick=()=>{
