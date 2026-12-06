@@ -286,7 +286,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   $('shareBtn').onclick=async()=>{
     const m=location.hash.match(/^#post-(.+)$/);if(!m)return;
     const p=posts.find(x=>x.id===m[1]);
-    const url=location.origin+location.pathname+'#post-'+m[1];
+    const url=location.origin+location.pathname+'?p='+encodeURIComponent(m[1]);
     try{if(navigator.share){await navigator.share({title:p?p.title:document.title,url});return}}catch(e){if(e&&e.name==='AbortError')return}
     let ok=false;
     try{await navigator.clipboard.writeText(url);ok=true}catch(e){
@@ -433,7 +433,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
 
   renderHome();
   (async()=>{
-    if(location.hash==='#me'){lsSet('fa_owner','1');location.hash='home'}
+    try{const qp=new URLSearchParams(location.search).get('p');if(qp&&!/^#post-/.test(location.hash)){history.replaceState(null,'',location.pathname+'#post-'+encodeURIComponent(qp))}}catch(e){}
     canEdit=true;
     let base={title:meta.title,intro:meta.intro,posts:[]};
     try{const r=await fetch('posts.json?'+Date.now());if(r.ok)base=await r.json()}catch(e){}
