@@ -122,8 +122,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
       <button class="btn menuitem" data-go="admin-order">목록 순서 수정</button>
       <button class="btn menuitem" data-go="write">새 글 넣기</button>
       <button class="btn menuitem" data-go="admin-github">GitHub 저장 연결 <span class="tiny" id="ghState"></span></button>
-      <button class="btn menuitem danger" id="mReset">이 브라우저의 수정 내용 지우기</button>
-      <p class="note">수정한 내용은 이 브라우저에만 저장돼요.</p>
+      <p class="note">GitHub 저장을 연결해 두면 쓰고 고친 내용이 모든 폰에 반영돼요.</p>
     </div>
     <div id="tokenForm" hidden>
       <p class="note" style="line-height:1.7">글을 저장하면 GitHub의 posts.json에 바로 올라가서 다른 폰에서도 보여요. (반영까지 1~2분)<br><br>
@@ -403,7 +402,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
   const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   let state=null;const subs=new Set();
-  const persist=()=>{lsSet(LS,JSON.stringify(state));scheduleSync()};
+  const persist=()=>{if(ghToken)scheduleSync();else toast('GitHub 저장 연결이 안 돼 있어서 이 화면에서만 보여요',5000)};
   const emit=()=>subs.forEach(f=>f());
   function mkDoc(path){
     const [c,id]=path.split('/');
@@ -426,10 +425,6 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     })
   };
 
-  $('mReset').onclick=()=>{
-    if($('mReset').dataset.sure!=='1'){$('mReset').dataset.sure='1';$('mReset').textContent='한 번 더 누르면 이 브라우저의 수정 내용이 지워져요';return}
-    try{localStorage.removeItem(LS)}catch(e){}location.reload();
-  };
 
   renderHome();
   (async()=>{
@@ -440,7 +435,8 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 14px;font-weight:700}
     if(base.intro)meta.intro=base.intro;
     let usedGh=false;
     if(ghToken){try{base=await ghGet();usedGh=true;if(base.intro)meta.intro=base.intro}catch(e){toast('GitHub에서 불러오지 못했어요: '+(e&&e.message||e),5000)}}
-    if(!usedGh){try{state=JSON.parse(lsGet(LS)||'null')}catch(e){state=null}}else state=null;
+    try{localStorage.removeItem(LS)}catch(e){}
+    state=null;
     if(!state||!state.posts){
       state={posts:{},site:{title:base.title||meta.title,intro:base.intro||meta.intro}};
       (base.posts||[]).forEach(p=>{state.posts[p.id]=p});
